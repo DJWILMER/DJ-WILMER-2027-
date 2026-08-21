@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="neon">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>DJ WILMER EN VIVO</title>
+<meta name="description" content="Radio en vivo, noticias, temas y efectos. DJ Wilmer En Vivo - PWA para móvil y PC.">
+<meta name="theme-color" content="#050510" id="meta-theme">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/favicon.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DJ WILMER">
+<meta property="og:title" content="DJ WILMER EN VIVO">
+<meta property="og:description" content="Radio en vivo, noticias y publicidad de radios. Instala la app.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Segoe UI',system-ui,Arial,sans-serif;
+  color:var(--text);
+  background:var(--bg1);
+  overflow-x:hidden;
+  min-height:100vh;
+}
+[data-theme="neon"]{--bg1:#050510;--bg2:#0c1233;--accent:#00e5ff;--accent2:#ff2bd6;--text:#f5f7ff;--panel:rgba(10,12,28,.62);--particle:#7df9ff}
+[data-theme="atardecer"]{--bg1:#1b0533;--bg2:#571046;--accent:#ffb300;--accent2:#ff36ab;--text:#fff7ef;--panel:rgba(30,8,40,.6);--particle:#ffd166}
+[data-theme="oceano"]{--bg1:#02101d;--bg2:#063052;--accent:#19d3c5;--accent2:#3aa0ff;--text:#eafcff;--panel:rgba(4,20,36,.62);--particle:#a5f3ff}
+[data-theme="oro"]{--bg1:#0a0702;--bg2:#241a04;--accent:#ffd700;--accent2:#ff9d00;--text:#fff8e1;--panel:rgba(20,14,4,.62);--particle:#ffe9a3}
+[data-theme="aurora"]{--bg1:#031024;--bg2:#073229;--accent:#38ef7d;--accent2:#8a2be2;--text:#eefff5;--panel:rgba(4,20,30,.62);--particle:#a7ffd8}
+
+.bg-sky{position:fixed;inset:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 70%,var(--bg1) 100%);z-index:-5}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.5;z-index:-4;pointer-events:none;mix-blend-mode:screen;transition:background 1s}
+.orb.a{width:44vmax;height:44vmax;top:-14vmax;left:-12vmax;background:var(--accent);animation:drift 16s ease-in-out infinite alternate}
+.orb.b{width:38vmax;height:38vmax;bottom:-12vmax;right:-10vmax;background:var(--accent2);animation:drift 20s ease-in-out infinite alternate-reverse}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(6vmax,4vmax) scale(1.15)}}
+.vignette{position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.55) 100%);z-index:-3;pointer-events:none}
+#particles{position:fixed;inset:0;z-index:-2;pointer-events:none}
+.skyline{position:fixed;bottom:0;left:0;width:100%;height:24vh;min-height:130px;z-index:-2;pointer-events:none;opacity:.9}
+.girl-wrap{position:fixed;bottom:-4vh;right:-3vw;height:min(76vh,640px);aspect-ratio:420/560;z-index:-1;pointer-events:none;filter:drop-shadow(0 0 30px color-mix(in srgb,var(--accent) 35%,transparent))}
+.girl-wrap svg{width:100%;height:100%}
+.note{position:fixed;bottom:-40px;font-size:22px;color:var(--accent);opacity:0;z-index:-1;pointer-events:none;text-shadow:0 0 12px var(--accent);animation:noteUp linear infinite}
+@keyframes noteUp{0%{transform:translateY(0) rotate(-8deg);opacity:0}12%{opacity:.85}80%{opacity:.6}100%{transform:translateY(-92vh) rotate(14deg);opacity:0}}
+body.fx-low .orb{opacity:.22}
+body.fx-low .note{display:none}
+body.fx-low .girl-wrap{filter:none}
+
+.topbar{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;background:color-mix(in srgb,var(--bg1) 65%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid color-mix(in srgb,var(--accent) 22%,transparent)}
+.icon-btn{width:42px;height:42px;border-radius:50%;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:rgba(255,255,255,.06);color:var(--text);font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.icon-btn:active{transform:scale(.93)}
+.brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.brand img{height:34px;width:auto}
+.brand b{font-size:.95rem;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-badge{background:#ff1744;color:#fff;font-weight:800;font-size:.68rem;padding:4px 10px;border-radius:999px;letter-spacing:1px;animation:pulse 1.6s infinite;flex:none}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,23,68,.6)}50%{box-shadow:0 0 0 8px rgba(255,23,68,0)}}
+.install-btn{display:none}
+
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);z-index:1000;opacity:0;pointer-events:none;transition:opacity .3s}
+.overlay.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);z-index:1001;background:color-mix(in srgb,var(--bg1) 88%,var(--accent) 6%);backdrop-filter:blur(18px);border-right:1px solid color-mix(in srgb,var(--accent) 30%,transparent);transform:translateX(-105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 18px) 16px 18px;overflow-y:auto}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.drawer-head img{height:52px}
+.drawer-head h3{font-size:1rem;line-height:1.15}
+.drawer-head small{opacity:.65}
+.drawer nav a{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;color:var(--text);text-decoration:none;font-weight:600;margin-bottom:4px;border:1px solid transparent;cursor:pointer}
+.drawer nav a:hover,.drawer nav a.active{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,transparent),color-mix(in srgb,var(--accent2) 22%,transparent));border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+.drawer hr{border:none;border-top:1px solid rgba(255,255,255,.1);margin:12px 0}
+.socials{display:flex;gap:10px;justify-content:center;margin-top:auto;padding-top:14px}
+.socials a{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.12)}
+.socials img{width:22px;height:22px;object-fit:contain}
+
+main{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 76px) 16px 46px}
+.page{display:none;animation:fadeUp .45s ease both}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.card{background:var(--panel);backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--accent) 24%,transparent);border-radius:20px;padding:20px}
+.page-title{text-align:center;margin:6px 0 18px;font-size:1.5rem;letter-spacing:.5px;text-shadow:0 0 18px color-mix(in srgb,var(--accent) 60%,transparent)}
+.page-title span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.hero .logo-big{width:min(300px,72vw);margin:6px 0 2px;filter:drop-shadow(0 6px 24px rgba(0,0,0,.6))}
+.eq{display:flex;align-items:flex-end;gap:4px;height:30px;margin:8px 0}
+.eq i{width:5px;border-radius:3px;background:linear-gradient(180deg,var(--accent),var(--accent2));animation:bounce 1s infinite ease-in-out;animation-play-state:paused}
+.eq.on i{animation-play-state:running}
+.eq i:nth-child(1){height:14px;animation-delay:0s}
+.eq i:nth-child(2){height:24px;animation-delay:.12s}
+.eq i:nth-child(3){height:10px;animation-delay:.24s}
+.eq i:nth-child(4){height:28px;animation-delay:.36s}
+.eq i:nth-child(5){height:18px;animation-delay:.48s}
+.eq i:nth-child(6){height:26px;animation-delay:.6s}
+.eq i:nth-child(7){height:12px;animation-delay:.72s}
+@keyframes bounce{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1.6)}}
+.track-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:8px 16px;border-radius:999px;font-size:.92rem;max-width:92vw}
+.track-pill b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70vw}
+.player-zone{position:relative;display:flex;justify-content:center;margin:26px 0 8px}
+.disc{width:min(230px,58vw);aspect-ratio:1;border-radius:50%;border:8px solid color-mix(in srgb,var(--accent) 55%,#001f4d);background:radial-gradient(circle,#111 30%,#000 31%);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.disc img{width:78%;height:78%;object-fit:contain;border-radius:50%}
+.disc.spin img{animation:spin 5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.play-btn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;border:5px solid rgba(255,255,255,.85);background:linear-gradient(135deg,var(--accent),var(--accent2));cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 30px color-mix(in srgb,var(--accent) 55%,transparent);z-index:2;transition:transform .15s}
+.play-btn:active{transform:translate(-50%,-50%) scale(.92)}
+.play-btn.playing::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:3px solid var(--accent);animation:ring 1.5s infinite}
+@keyframes ring{from{transform:scale(.85);opacity:.9}to{transform:scale(1.25);opacity:0}}
+.tri{width:0;height:0;border-left:30px solid #fff;border-top:19px solid transparent;border-bottom:19px solid transparent;margin-left:7px}
+.bars{display:flex;gap:9px}
+.bars i{width:11px;height:40px;background:#fff;border-radius:3px}
+.controls-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:20px}
+.vol{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:10px 16px;border-radius:999px}
+input[type=range]{appearance:none;-webkit-appearance:none;width:120px;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--fill,90%),rgba(255,255,255,.25) var(--fill,90%));outline:none}
+input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 0 8px var(--accent);cursor:pointer}
+.sleep{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:8px 14px;border-radius:999px;font-size:.88rem}
+.sleep select{background:transparent;color:var(--text);border:none;outline:none;font-size:.88rem}
+.sleep select option{background:var(--bg1);color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:999px;padding:12px 22px;font-weight:800;font-size:.95rem;cursor:pointer;text-decoration:none;box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 40%,transparent)}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);box-shadow:none}
+
+.news-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}
+.news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.news-card{background:var(--panel);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);border-left:4px solid var(--accent);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--text);transition:transform .2s,border-color .2s}
+.news-card:hover{transform:translateY(-4px);border-color:var(--accent)}
+.news-card time{font-size:.75rem;opacity:.6}
+.news-card h4{font-size:.98rem;line-height:1.35}
+.news-card p{font-size:.85rem;opacity:.75;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.news-tag{align-self:flex-start;font-size:.68rem;font-weight:800;letter-spacing:1px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--accent) 25%,transparent)}
+.skel{height:130px;border-radius:16px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.16),rgba(255,255,255,.05));background-size:200% 100%;animation:shimmer 1.2s infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+
+.radio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.radio-card{position:relative;overflow:hidden;border-radius:20px;padding:22px 18px;background:var(--panel);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.radio-card.featured{border:1px solid var(--accent);background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 18%,var(--panel)),color-mix(in srgb,var(--accent2) 16%,var(--panel)))}
+.radio-card .rx{font-size:2rem}
+.radio-card h4{font-size:1.05rem}
+.radio-card p{font-size:.85rem;opacity:.75;line-height:1.45}
+.slot{border-style:dashed;border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.marquee{overflow:hidden;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);background:rgba(255,255,255,.05);margin:18px 0;padding:10px 0}
+.marquee-inner{display:inline-block;white-space:nowrap;animation:slide 20s linear infinite;font-weight:700;letter-spacing:1px}
+.marquee-inner span{padding:0 18px}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:20px}
+.plan{background:var(--panel);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:22px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.plan.hot{border-color:var(--accent2);transform:scale(1.02)}
+.plan .price{font-size:1.6rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.plan ul{list-style:none;text-align:left;font-size:.86rem;opacity:.85;display:flex;flex-direction:column;gap:6px}
+.plan ul li::before{content:"✔ ";color:var(--accent)}
+.carousel{position:relative;height:190px;border-radius:20px;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);margin-bottom:20px}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;opacity:0;transition:opacity .7s;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 30%,var(--bg1)),color-mix(in srgb,var(--accent2) 30%,var(--bg2)))}
+.slide.on{opacity:1}
+.slide h3{font-size:1.3rem;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.slide p{opacity:.9;font-size:.92rem}
+
+.themes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:22px}
+.theme-card{border-radius:18px;padding:12px;text-align:center;cursor:pointer;background:var(--panel);border:2px solid rgba(255,255,255,.12);transition:transform .2s}
+.theme-card:hover{transform:translateY(-4px)}
+.theme-card.active{border-color:var(--accent);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 45%,transparent)}
+.theme-prev{height:74px;border-radius:12px;margin-bottom:8px}
+.theme-card b{font-size:.85rem}
+.fx-list{display:flex;flex-direction:column;gap:4px}
+.fx-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
+.fx-row:last-child{border-bottom:none}
+.fx-row small{display:block;opacity:.6;font-size:.78rem;margin-top:2px}
+.switch{position:relative;width:52px;height:28px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.slider-sw{position:absolute;inset:0;border-radius:999px;background:rgba(255,255,255,.18);transition:.25s;cursor:pointer}
+.slider-sw::before{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.25s}
+.switch input:checked + .slider-sw{background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.switch input:checked + .slider-sw::before{transform:translateX(24px)}
+
+footer{position:relative;z-index:1;text-align:center;padding:18px 16px calc(env(safe-area-inset-bottom) + 22px);font-size:.8rem;opacity:.65}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%) translateY(160%);background:color-mix(in srgb,var(--bg1) 80%,var(--accent) 20%);border:1px solid var(--accent);color:var(--text);padding:12px 22px;border-radius:999px;font-size:.9rem;z-index:2000;transition:transform .35s;max-width:90vw;text-align:center;backdrop-filter:blur(10px)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+@media (max-width:760px){
+  .girl-wrap{right:50%;transform:translateX(54%);height:54vh;opacity:.75}
+  .brand b{display:none}
+  .plan.hot{transform:none}
+  main{padding-left:12px;padding-right:12px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-sky"></div>
+<div class="orb a"></div>
+<div class="orb b"></div>
+<canvas id="particles"></canvas>
+
+<svg class="skyline" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+  <path fill="#04040c" d="M0,220 L0,150 L70,150 L70,110 L130,110 L130,160 L210,160 L210,90 L280,90 L280,140 L350,140 L350,70 L420,70 L430,60 L440,70 L440,150 L520,150 L520,100 L600,100 L600,155 L680,155 L680,60 L700,45 L720,60 L720,130 L800,130 L800,95 L880,95 L880,150 L960,150 L960,115 L1040,115 L1040,165 L1120,165 L1120,85 L1190,85 L1190,140 L1270,140 L1270,105 L1350,105 L1350,155 L1440,155 L1440,220 Z"/>
+  <g fill="var(--accent)" opacity=".35">
+    <rect x="90" y="125" width="8" height="8"/><rect x="230" y="105" width="8" height="8"/><rect x="380" y="90" width="8" height="8"/>
+    <rect x="550" y="115" width="8" height="8"/><rect x="700" y="80" width="8" height="8"/><rect x="830" y="110" width="8" height="8"/>
+    <rect x="990" y="130" width="8" height="8"/><rect x="1140" y="100" width="8" height="8"/><rect x="1300" y="120" width="8" height="8"/>
+  </g>
+</svg>
+
+<div class="girl-wrap" aria-hidden="true">
+  <svg viewBox="0 0 420 560">
+    <defs>
+      <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" style="stop-color:var(--accent)"/>
+        <stop offset="1" style="stop-color:var(--accent2)"/>
+      </linearGradient>
+      <radialGradient id="phoneGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" style="stop-color:var(--accent)" stop-opacity=".8"/>
+        <stop offset="100%" style="stop-color:var(--accent)" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter>
+    </defs>
+    <g fill="#07070f">
+      <path d="M110,190 C85,270 95,350 78,430 C72,468 100,492 138,486 C162,482 176,464 178,440 L186,250 Z"/>
+      <path d="M262,190 C288,270 278,360 294,442 C300,480 268,500 232,493 C210,488 198,470 196,446 L192,250 Z"/>
+      <path d="M148,238 C136,300 134,344 148,388 L226,388 C240,344 238,300 226,238 Z"/>
+      <ellipse cx="188" cy="436" rx="98" ry="44"/>
+      <ellipse cx="158" cy="458" rx="82" ry="36"/>
+      <circle cx="186" cy="142" r="54"/>
+      <path d="M160,260 C128,282 108,308 114,338 L132,344 C130,318 146,298 172,284 Z"/>
+    </g>
+    <path d="M132,124 A58,58 0 0 1 240,124" fill="none" stroke="url(#rim)" stroke-width="13" stroke-linecap="round"/>
+    <rect x="224" y="112" width="28" height="48" rx="13" fill="#0d0d18" stroke="url(#rim)" stroke-width="4"/>
+    <path d="M236,104 C252,122 256,150 246,178" stroke="url(#rim)" stroke-width="5" fill="none" opacity=".7" filter="url(#soft)"/>
+    <path d="M262,200 C280,280 272,370 288,445" stroke="url(#rim)" stroke-width="4" fill="none" opacity=".45" filter="url(#soft)"/>
+    <path d="M96,470 C140,492 240,492 290,468" stroke="url(#rim)" stroke-width="3" fill="none" opacity=".3" filter="url(#soft)"/>
+    <circle cx="126" cy="306" r="64" fill="url(#phoneGlow)" opacity=".55"/>
+    <g transform="rotate(-16 112 340)">
+      <rect x="99" y="317" width="27" height="47" rx="7" fill="#10101c" stroke="url(#rim)" stroke-width="3"/>
+      <rect x="103" y="321" width="19" height="39" rx="4" style="fill:var(--accent)" opacity=".4"/>
+    </g>
+  </svg>
+</div>
+
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Menú">☰</button>
+  <div class="brand">
+    <img src="https://i.ibb.co/mhw9LGh/DJ-WILMER-PNG-ORIGINAL.png" alt="DJ Wilmer">
+    <b>DJ WILMER EN VIVO</b>
+  </div>
+  <span class="live-badge">● EN VIVO</span>
+  <button class="icon-btn install-btn" id="install-top" title="Instalar app">📥</button>
+</header>
+
+<div class="overlay" id="overlay"></div>
+<nav class="drawer" id="drawer">
+  <div class="drawer-head">
+    <img src="https://i.ibb.co/mhw9LGh/DJ-WILMER-PNG-ORIGINAL.png" alt="Logo">
+    <div><h3>DJ WILMER<br>EN VIVO</h3><small>Tu música, tu radio</small></div>
+  </div>
+  <nav>
+    <a data-page="inicio" class="active">🏠 Inicio</a>
+    <a data-page="noticias">📰 Noticias</a>
+    <a data-page="radios">📻 Radios</a>
+    <a data-page="publicidad">📢 Publicidad</a>
+    <a data-page="temas">🎨 Temas y Efectos</a>
+  </nav>
+  <hr>
+  <button class="btn install-btn" id="install-drawer" style="width:100%;justify-content:center">📥 Instalar App</button>
+  <button class="btn ghost" id="share-btn" style="width:100%;justify-content:center;margin-top:8px">🔗 Compartir</button>
+  <div class="socials">
+    <a href="https://web.facebook.com/DJCHOCHOBARWILMER" target="_blank" rel="noopener" title="Facebook"><img src="https://i.postimg.cc/JtS4C0pk/facebook.png" alt="Facebook"></a>
+    <a href="https://www.instagram.com/wilmerdelgadocieza/" target="_blank" rel="noopener" title="Instagram"><img src="https://i.postimg.cc/4YQJc5s6/instagram.png" alt="Instagram"></a>
+    <a href="https://www.tiktok.com/@djchochobarwilmer" target="_blank" rel="noopener" title="TikTok"><img src="https://i.postimg.cc/cvSx6jy1/tiktok.png" alt="TikTok"></a>
+    <a href="https://wa.me/51980634177" target="_blank" rel="noopener" title="WhatsApp"><img src="https://i.postimg.cc/B8h4Yn8t/whatsapp.png" alt="WhatsApp"></a>
+  </div>
+</nav>
+
+<main>
+  <section class="page active" id="page-inicio">
+    <div class="card hero">
+      <img class="logo-big" src="https://i.ibb.co/mhw9LGh/DJ-WILMER-PNG-ORIGINAL.png" alt="DJ Wilmer En Vivo">
+      <div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="track-pill">🎵 <b id="track-info">DJ Wilmer En Vivo</b></div>
+      <div class="player-zone">
+        <div class="disc" id="disc">
+          <img src="https://i.ibb.co/mhw9LGh/DJ-WILMER-PNG-ORIGINAL.png" alt="Disco">
+        </div>
+        <button class="play-btn" id="play-btn" aria-label="Reproducir">
+          <div class="tri" id="ic-play"></div>
+          <div class="bars" id="ic-pause" style="display:none"><i></i><i></i></div>
+        </button>
+      </div>
+      <div class="controls-row">
+        <div class="vol">🔊 <input type="range" id="volume" min="0" max="1" step="0.01" value="0.9"></div>
+        <div class="sleep">⏰
+          <select id="sleep-select">
+            <option value="0">Temporizador</option>
+            <option value="15">15 min</option>
+            <option value="30">30 min</option>
+            <option value="60">60 min</option>
+          </select>
+          <b id="sleep-count" style="display:none"></b>
+        </div>
+        <button class="btn ghost" id="share-btn2">🔗 Compartir</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-noticias">
+    <h2 class="page-title">📰 <span>Noticias</span></h2>
+    <div class="news-head">
+      <p style="opacity:.7;font-size:.9rem">Lo último en música y radios</p>
+      <button class="btn ghost" id="news-refresh">🔄 Actualizar</button>
+    </div>
+    <div class="news-grid" id="news-grid"></div>
+  </section>
+
+  <section class="page" id="page-radios">
+    <h2 class="page-title">📻 <span>Radios</span></h2>
+    <div class="marquee"><div class="marquee-inner" id="marquee"></div></div>
+    <div class="radio-grid">
+      <div class="radio-card featured">
+        <span class="rx">🎧</span>
+        <h4>DJ WILMER EN VIVO</h4>
+        <p>La mejor música las 24 horas. Mezclas en vivo, pedidos y mucha energía.</p>
+        <button class="btn" id="play-from-radios">▶ Escuchar ahora</button>
+      </div>
+      <div class="radio-card slot">
+        <span class="rx">📡</span>
+        <h4>Tu radio aquí</h4>
+        <p>Espacio disponible para transmitir tu radio en nuestra app y web.</p>
+        <a class="btn ghost" href="https://wa.me/51980634177?text=Quiero%20transmitir%20mi%20radio%20en%20DJ%20Wilmer" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+      </div>
+      <div class="radio-card slot">
+        <span class="rx">📢</span>
+        <h4>Espacio publicitario</h4>
+        <p>Promociona tu negocio, evento o disco frente a cientos de oyentes.</p>
+        <a class="btn ghost" href="https://wa.me/51980634177?text=Quiero%20publicitar%20en%20DJ%20Wilmer" target="_blank" rel="noopener">Pedir información</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-publicidad">
+    <h2 class="page-title">📢 <span>Publicidad de Radios</span></h2>
+    <div class="carousel" id="carousel">
+      <div class="slide on">
+        <h3>📢 PUBLICITA TU RADIO</h3>
+        <p>Miles de oyentes te escuchan todos los días en móvil y PC</p>
+        <a class="btn" href="https://wa.me/51980634177?text=Quiero%20publicitar%20mi%20radio" target="_blank" rel="noopener">Contactar ahora</a>
+      </div>
+      <div class="slide">
+        <h3>🎤 MENCIÓN EN VIVO</h3>
+        <p>Tu negocio mencionado por el DJ durante la transmisión</p>
+        <a class="btn" href="https://wa.me/51980634177?text=Quiero%20una%20menci%C3%B3n%20en%20vivo" target="_blank" rel="noopener">Reservar mención</a>
+      </div>
+      <div class="slide">
+        <h3>🎶 TU MÚSICA EN ROTACIÓN</h3>
+        <p>Artistas: envía tu tema y suena en nuestra programación</p>
+        <a class="btn" href="https://wa.me/51980634177?text=Quiero%20rotar%20mi%20m%C3%BAsica" target="_blank" rel="noopener">Enviar mi tema</a>
+      </div>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <h4>Banner en la App</h4>
+        <div class="price">S/ 20</div>
+        <ul>
+          <li>7 días visible</li>
+          <li>Enlace a tu WhatsApp</li>
+          <li>Diseño incluido</li>
+        </ul>
+        <a class="btn ghost" href="https://wa.me/51980634177?text=Quiero%20el%20plan%20Banner" target="_blank" rel="noopener">Lo quiero</a>
+      </div>
+      <div class="plan hot">
+        <h4>Mención + Banner ⭐</h4>
+        <div class="price">S/ 50</div>
+        <ul>
+          <li>Menciones en vivo x día</li>
+          <li>Banner 15 días</li>
+          <li>Story en redes</li>
+        </ul>
+        <a class="btn" href="https://wa.me/51980634177?text=Quiero%20el%20plan%20Menci%C3%B3n%20%2B%20Banner" target="_blank" rel="noopener">Lo quiero</a>
+      </div>
+      <div class="plan">
+        <h4>Radio Aliada</h4>
+        <div class="price">Custom</div>
+        <ul>
+          <li>Tu radio dentro de la app</li>
+          <li>Intercambio de menciones</li>
+          <li>Soporte técnico</li>
+        </ul>
+        <a class="btn ghost" href="https://wa.me/51980634177?text=Quiero%20ser%20Radio%20Aliada" target="_blank" rel="noopener">Conversar</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-temas">
+    <h2 class="page-title">🎨 <span>Temas y Efectos</span></h2>
+    <div class="card" style="margin-bottom:18px">
+      <h3 style="margin-bottom:14px">🌈 Elige tu tema</h3>
+      <div class="themes-grid" id="themes-grid"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:6px">✨ Efectos</h3>
+      <div class="fx-list">
+        <div class="fx-row">
+          <div>🫧 Partículas flotantes<small>Burbujas de luz y notas musicales</small></div>
+          <label class="switch"><input type="checkbox" id="fx-particles" checked><span class="slider-sw"></span></label>
+        </div>
+        <div class="fx-row">
+          <div>💡 Brillo neón alto<small>Resplandores intensos en botones y bordes</small></div>
+          <label class="switch"><input type="checkbox" id="fx-glow" checked><span class="slider-sw"></span></label>
+        </div>
+        <div class="fx-row">
+          <div>🔄 Cambiar tema automáticamente<small>Rota los temas cada 30 segundos</small></div>
+          <label class="switch"><input type="checkbox" id="fx-auto"><span class="slider-sw"></span></label>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>© 2026 DJ Wilmer En Vivo · PWA v1.0 · Hecho con 💛 para los oyentes</footer>
+<div id="toast"></div>
+<audio id="radio" preload="none" crossorigin="anonymous"></audio>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var LS={get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+var THEMES=[
+ {id:"neon",name:"Neón Nocturno",g:"linear-gradient(135deg,#00e5ff,#ff2bd6)"},
+ {id:"atardecer",name:"Atardecer",g:"linear-gradient(135deg,#ffb300,#ff36ab)"},
+ {id:"oceano",name:"Océano",g:"linear-gradient(135deg,#19d3c5,#3aa0ff)"},
+ {id:"oro",name:"Oro DJ",g:"linear-gradient(135deg,#ffd700,#ff9d00)"},
+ {id:"aurora",name:"Aurora",g:"linear-gradient(135deg,#38ef7d,#8a2be2)"}
+];
+
+function setTheme(id){
+  document.documentElement.setAttribute("data-theme",id);
+  LS.set("dw_theme",id);
+  var t=document.querySelector('[data-theme-card="'+id+'"]');
+  $$(".theme-card").forEach(function(c){c.classList.toggle("active",c===t)});
+  var acc=getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#00e5ff";
+  $("#meta-theme").setAttribute("content",acc);
+  buildThemeCardsActive();
+}
+function buildThemeCards(){
+  var g=$("#themes-grid");
+  g.innerHTML="";
+  THEMES.forEach(function(t){
+    var d=document.createElement("div");
+    d.className="theme-card";
+    d.setAttribute("data-theme-card",t.id);
+    d.innerHTML='<div class="theme-prev" style="background:'+t.g+'"></div><b>'+t.name+'</b>';
+    d.addEventListener("click",function(){setTheme(t.id);toast("Tema aplicado: "+t.name)});
+    g.appendChild(d);
+  });
+}
+function buildThemeCardsActive(){
+  var cur=document.documentElement.getAttribute("data-theme");
+  $$(".theme-card").forEach(function(c){c.classList.toggle("active",c.getAttribute("data-theme-card")===cur)});
+}
+
+var FX=LS.get("dw_fx",{particles:true,glow:true,auto:false});
+function applyFx(){
+  document.body.classList.toggle("fx-low",!FX.glow);
+  $("#fx-particles").checked=FX.particles;
+  $("#fx-glow").checked=FX.glow;
+  $("#fx-auto").checked=FX.auto;
+  if(FX.particles){startParticles()}else{stopParticles()}
+  if(FX.auto){startAuto()}else{stopAuto()}
+  LS.set("dw_fx",FX);
+}
+
+var drawer=$("#drawer"),overlay=$("#overlay");
+function toggleDrawer(open){
+  drawer.classList.toggle("open",open);
+  overlay.classList.toggle("show",open);
+}
+$("#menu-btn").addEventListener("click",function(){toggleDrawer(!drawer.classList.contains("open"))});
+overlay.addEventListener("click",function(){toggleDrawer(false)});
+
+function showPage(id){
+  $$(".page").forEach(function(p){p.classList.toggle("active",p.id==="page-"+id)});
+  $$(".drawer nav a").forEach(function(a){a.classList.toggle("active",a.getAttribute("data-page")===id)});
+  toggleDrawer(false);
+  window.scrollTo({top:0});
+  if(location.hash!=="#"+id){history.replaceState(null,"","#"+id)}
+}
+$$(".drawer nav a").forEach(function(a){a.addEventListener("click",function(){showPage(a.getAttribute("data-page"))})});
+window.addEventListener("hashchange",function(){
+  var h=location.hash.replace("#","")||"inicio";
+  if($("#page-"+h)){showPage(h)}
+});
+
+var audio=$("#radio"),playBtn=$("#play-btn"),icPlay=$("#ic-play"),icPause=$("#ic-pause"),disc=$("#disc"),eq=$("#eq");
+audio.src="https://radios03.audiostreaming.ar:1043";
+audio.volume=0.9;
+var playing=false;
+function setPlayingUI(on){
+  playing=on;
+  icPlay.style.display=on?"none":"block";
+  icPause.style.display=on?"flex":"none";
+  disc.classList.toggle("spin",on);
+  eq.classList.toggle("on",on);
+  playBtn.classList.toggle("playing",on);
+}
+function doPlay(){
+  audio.src="https://icecast.crispro941.cl/8006/stream";
+  audio.play().then(function(){setPlayingUI(true)}).catch(function(){toast("Toca de nuevo para reproducir");setPlayingUI(false)});
+}
+playBtn.addEventListener("click",function(){
+  if(playing){audio.pause();setPlayingUI(false)}else{doPlay()}
+});
+$("#play-from-radios").addEventListener("click",function(){showPage("inicio");if(!playing){doPlay()}});
+audio.addEventListener("waiting",function(){toast("Buffering…")});
+audio.addEventListener("playing",function(){setPlayingUI(true)});
+audio.addEventListener("pause",function(){setPlayingUI(false)});
+
+var vol=$("#volume");
+function volFill(){vol.style.setProperty("--fill",(vol.value*100)+"%")}
+vol.addEventListener("input",function(){audio.volume=parseFloat(vol.value);volFill()});
+volFill();
+
+var sleepSel=$("#sleep-select"),sleepCount=$("#sleep-count"),sleepTimer=null,sleepLeft=0;
+sleepSel.addEventListener("change",function(){
+  clearTimeout(sleepTimer);clearInterval(sleepTimer);
+  var m=parseInt(sleepSel.value,10);
+  if(!m){sleepCount.style.display="none";return}
+  sleepLeft=m*60;
+  sleepCount.style.display="inline";
+  tickSleep();
+  sleepTimer=setInterval(tickSleep,1000);
+});
+function tickSleep(){
+  var m=Math.floor(sleepLeft/60),s=sleepLeft%60;
+  sleepCount.textContent=m+":"+String(s).padStart(2,"0");
+  sleepLeft--;
+  if(sleepLeft<0){audio.pause();setPlayingUI(false);clearInterval(sleepTimer);sleepCount.style.display="none";sleepSel.value="0";toast("Temporizador finalizado")}
+}
+
+var trackEl=$("#track-info");
+function connectMeta(){
+  try{
+    var es=new EventSource("https://icecast.crispro941.cl/cp/get_info.php?p=8006");
+    es.onmessage=function(e){
+      try{
+        var d=JSON.parse(e.data);
+        var t=d.streamTitle||d.now_playing&&d.now_playing.title||d.title||"DJ Wilmer En Vivo";
+        setTrack(t);
+      }catch(err){if(e.data&&e.data.length<120){setTrack(e.data)}}
+    };
+    es.onerror=function(){es.close();setTimeout(pollMeta,4000)};
+  }catch(e){pollMeta()}
+}
+var pollTimer=null;
+function pollMeta(){
+  if(pollTimer)return;
+  pollTimer=setInterval(function(){
+    fetch("https://icecast.crispro941.cl/cp/get_info.php?p=8006").then(function(r){return r.json()}).then(function(j){
+      var t=j.now_playing&&j.now_playing.title||j.title;
+      if(t){setTrack(t)}
+    }).catch(function(){})
+  },15000);
+}
+function setTrack(t){
+  if(trackEl.textContent!==t){
+    trackEl.textContent=t;
+    if("mediaSession" in navigator){
+      try{navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:"DJ Wilmer En Vivo",artwork:[{src:"https://i.ibb.co/mhw9LGh/DJ-WILMER-PNG-ORIGINAL.png",sizes:"512x512",type:"image/png"}]})}catch(e){}
+    }
+  }
+}
+if("mediaSession" in navigator){
+  try{
+    navigator.mediaSession.setActionHandler("play",doPlay);
+    navigator.mediaSession.setActionHandler("pause",function(){audio.pause();setPlayingUI(false)});
+  }catch(e){}
+}
+connectMeta();
+
+var FALLBACK_NEWS=[
+ {title:"DJ Wilmer en vivo 24/7 con la mejor música",link:"#inicio",desc:"Mezclas en vivo, pedidos en directo y la mejor energía para tu día. Dale play y acompáñanos.",tag:"APP"},
+ {title:"Publicita tu radio o negocio con nosotros",link:"#publicidad",desc:"Llega a cientos de oyentes en móvil y PC con banners, menciones en vivo y más.",tag:"PUBLICIDAD"},
+ {title:"Síguenos en nuestras redes sociales",link:"#inicio",desc:"Facebook, Instagram, TikTok y WhatsApp. Entérate de transmisiones especiales y sorteos.",tag:"COMUNIDAD"}
+];
+function timeAgo(iso){
+  try{
+    var d=new Date(iso),diff=(Date.now()-d.getTime())/1000;
+    if(diff<60)return "ahora";
+    if(diff<3600)return Math.floor(diff/60)+" min";
+    if(diff<86400)return Math.floor(diff/3600)+" h";
+    return Math.floor(diff/86400)+" d";
+  }catch(e){return ""}
+}
+function stripHtml(h){var d=document.createElement("div");d.innerHTML=h||"";return (d.textContent||"").trim()}
+function renderNews(items){
+  var g=$("#news-grid");
+  g.innerHTML="";
+  items.forEach(function(n){
+    var a=document.createElement("a");
+    a.className="news-card";
+    a.href=n.link;
+    if(/^https?:/.test(n.link)){a.target="_blank";a.rel="noopener"}
+    else{a.addEventListener("click",function(ev){ev.preventDefault();showPage(n.link.replace("#",""))})}
+    a.innerHTML='<span class="news-tag">'+(n.tag||"NOTICIA")+'</span><time>'+timeAgo(n.date)+'</time><h4></h4><p></p>';
+    a.querySelector("h4").textContent=n.title;
+    a.querySelector("p").textContent=(n.desc||"").slice(0,180);
+    g.appendChild(a);
+  });
+}
+function skeletons(n){
+  var g=$("#news-grid");g.innerHTML="";
+  for(var i=0;i<n;i++){var d=document.createElement("div");d.className="skel";g.appendChild(d)}
+}
+function loadNews(force){
+  var cached=LS.get("dw_news",null);
+  if(!force&&cached&&Date.now()-cached.t<30*60*1000&&cached.items.length){renderNews(cached.items);return}
+  skeletons(6);
+  var rss=encodeURIComponent("https://news.google.com/rss/search?q=m%C3%BAsica+OR+radio+when:7d&hl=es-419&gl=PE&ceid=PE:es-419");
+  fetch("https://api.rss2json.com/v1/api.json?rss_url="+rss)
+    .then(function(r){return r.json()})
+    .then(function(j){
+      var items=(j.items||[]).slice(0,12).map(function(it){
+        return {title:it.title,link:it.link,date:it.pubDate,desc:stripHtml(it.description),tag:"NOTICIA"};
+      });
+      if(!items.length){items=FALLBACK_NEWS}
+      renderNews(items);
+      LS.set("dw_news",{t:Date.now(),items:items});
+    })
+    .catch(function(){renderNews(FALLBACK_NEWS)});
+}
+$("#news-refresh").addEventListener("click",function(){loadNews(true);toast("Buscando noticias…")});
+
+var mqText="★ DJ WILMER EN VIVO ★ PUBLICITA TU RADIO AQUÍ ★ MÚSICA LAS 24 HORAS ★ ";
+$("#marquee").innerHTML="<span>"+mqText+"</span><span>"+mqText+"</span>";
+
+var slideIdx=0,slides=$$(".slide");
+setInterval(function(){
+  slides[slideIdx].classList.remove("on");
+  slideIdx=(slideIdx+1)%slides.length;
+  slides[slideIdx].classList.add("on");
+},4500);
+
+var cvs=$("#particles"),ctx=cvs.getContext("2d"),parts=[],rafId=null,notesTimer=null;
+function resizeCvs(){cvs.width=innerWidth;cvs.height=innerHeight}
+function startParticles(){
+  stopParticles();
+  resizeCvs();
+  var n=innerWidth<760?36:70;
+  parts=[];
+  var col=getComputedStyle(document.documentElement).getPropertyValue("--particle").trim()||"#7df9ff";
+  for(var i=0;i<n;i++){
+    parts.push({x:Math.random()*cvs.width,y:Math.random()*cvs.height,r:Math.random()*2.2+.6,s:Math.random()*.5+.15,w:Math.random()*Math.PI*2,o:Math.random()*.5+.2,c:col});
+  }
+  loop();
+  clearInterval(notesTimer);
+  notesTimer=setInterval(spawnNote,2600);
+}
+function loop(){
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  parts.forEach(function(p){
+    p.y-=p.s;p.w+=.01;p.x+=Math.sin(p.w)*.3;
+    if(p.y<-10){p.y=cvs.height+10;p.x=Math.random()*cvs.width}
+    ctx.globalAlpha=p.o*(0.6+0.4*Math.sin(p.w*3));
+    ctx.fillStyle=p.c;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  rafId=requestAnimationFrame(loop);
+}
+function stopParticles(){
+  cancelAnimationFrame(rafId);rafId=null;
+  clearInterval(notesTimer);
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  $$(".note").forEach(function(n){n.remove()});
+}
+var NOTE_CHARS=["♪","♫","♩","♬"];
+function spawnNote(){
+  if(!FX.particles)return;
+  var s=document.createElement("span");
+  s.className="note";
+  s.textContent=NOTE_CHARS[Math.floor(Math.random()*NOTE_CHARS.length)];
+  s.style.left=(Math.random()*90+5)+"vw";
+  s.style.fontSize=(14+Math.random()*18)+"px";
+  s.style.animationDuration=(9+Math.random()*8)+"s";
+  document.body.appendChild(s);
+  setTimeout(function(){s.remove()},17000);
+}
+window.addEventListener("resize",function(){if(FX.particles)resizeCvs()});
+
+$("#fx-particles").addEventListener("change",function(e){FX.particles=e.target.checked;applyFx()});
+$("#fx-glow").addEventListener("change",function(e){FX.glow=e.target.checked;applyFx()});
+$("#fx-auto").addEventListener("change",function(e){FX.auto=e.target.checked;applyFx()});
+var autoTimer=null;
+function startAuto(){
+  stopAuto();
+  autoTimer=setInterval(function(){
+    var cur=THEMES.findIndex(function(t){return t.id===document.documentElement.getAttribute("data-theme")});
+    var next=THEMES[(cur+1)%THEMES.length];
+    setTheme(next.id);
+  },30000);
+}
+function stopAuto(){clearInterval(autoTimer);autoTimer=null}
+
+function toast(msg){
+  var t=$("#toast");
+  t.textContent=msg;
+  t.classList.add("show");
+  clearTimeout(t._h);
+  t._h=setTimeout(function(){t.classList.remove("show")},2600);
+}
+
+var deferredPrompt=null,isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+function refreshInstallBtns(){
+  $$(".install-btn").forEach(function(b){b.style.display=deferredPrompt?"flex":"none"});
+}
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault();
+  deferredPrompt=e;
+  refreshInstallBtns();
+});
+window.addEventListener("appinstalled",function(){
+  deferredPrompt=null;
+  refreshInstallBtns();
+  toast("¡App instalada! 🎉");
+});
+["install-top","install-drawer"].forEach(function(id){
+  var b=document.getElementById(id);
+  if(!b)return;
+  b.addEventListener("click",function(){
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(){deferredPrompt=null;refreshInstallBtns()});
+    }else if(isIOS){
+      toast("En iPhone: Compartir ▲ → “Agregar a inicio”");
+    }else{
+      toast("Usa el menú de tu navegador → “Instalar app”");
+    }
+  });
+});
+
+function share(){
+  var data={title:"DJ WILMER EN VIVO",text:"Escucha DJ Wilmer en vivo 🎧",url:location.origin+location.pathname};
+  if(navigator.share){navigator.share(data).catch(function(){})}
+  else if(navigator.clipboard){navigator.clipboard.writeText(data.url).then(function(){toast("Enlace copiado 🔗")})}
+}
+$("#share-btn").addEventListener("click",share);
+$("#share-btn2").addEventListener("click",share);
+
+buildThemeCards();
+setTheme(LS.get("dw_theme","neon"));
+applyFx();
+refreshInstallBtns();
+loadNews(false);
+
+var initial=(location.hash.replace("#","")||"inicio");
+if($("#page-"+initial)){showPage(initial)}
+
+window.addEventListener("load",function(){
+  if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
+    navigator.serviceWorker.register("./sw.js").catch(function(){});
+  }
+  audio.play().then(function(){setPlayingUI(true)}).catch(function(){});
+});
+})();
+</script>
+</body>
+</html>

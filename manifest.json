@@ -1,0 +1,48 @@
+{
+  "name": "DJ WILMER EN VIVO",
+  "short_name": "DJ WILMER",
+  "description": "Radio en vivo, noticias, temas y efectos. DJ Wilmer En Vivo para móvil y PC.",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#050510",
+  "theme_color": "#050510",
+  "categories": ["music", "entertainment", "news"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Escuchar en vivo",
+      "short_name": "En Vivo",
+      "url": "./index.html#inicio",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Noticias",
+      "short_name": "Noticias",
+      "url": "./index.html#noticias",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
