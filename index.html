@@ -374,11 +374,11 @@ footer{position:relative;z-index:1;text-align:center;padding:18px 16px calc(env(
       </div>
       <div class="plan">
         <h4>Radio Aliada</h4>
-        <div class="price">Custom</div>
+        <div class="price">Premiun</div>
         <ul>
-          <li>Tu radio dentro de la app</li>
-          <li>Intercambio de menciones</li>
-          <li>Soporte técnico</li>
+          <li>Tu radio dentro de la app S/20 </li>
+          <li>Intercambio de menciones Actualizaciones PWA</li>
+          <li>Soporte técnico Yape oficial 980634177  </li>
         </ul>
         <a class="btn ghost" href="https://wa.me/51980634177?text=Quiero%20ser%20Radio%20Aliada" target="_blank" rel="noopener">Conversar</a>
       </div>
@@ -489,7 +489,7 @@ window.addEventListener("hashchange",function(){
 });
 
 var audio=$("#radio"),playBtn=$("#play-btn"),icPlay=$("#ic-play"),icPause=$("#ic-pause"),disc=$("#disc"),eq=$("#eq");
-audio.src="https://radios03.audiostreaming.ar:1043";
+audio.src=" https://stream.zeno.fm/zzrxpmz2mv8uv  ";
 audio.volume=0.9;
 var playing=false;
 function setPlayingUI(on){
@@ -501,7 +501,7 @@ function setPlayingUI(on){
   playBtn.classList.toggle("playing",on);
 }
 function doPlay(){
-  audio.src="https://icecast.crispro941.cl/8006/stream";
+  audio.src="  https://stream.zeno.fm/zzrxpmz2mv8uv ";
   audio.play().then(function(){setPlayingUI(true)}).catch(function(){toast("Toca de nuevo para reproducir");setPlayingUI(false)});
 }
 playBtn.addEventListener("click",function(){
@@ -537,7 +537,7 @@ function tickSleep(){
 var trackEl=$("#track-info");
 function connectMeta(){
   try{
-    var es=new EventSource("https://icecast.crispro941.cl/cp/get_info.php?p=8006");
+    var es=new EventSource("https://api.zeno.fm/mounts/metadata/subscribe/zzrxpmz2mv8uv");
     es.onmessage=function(e){
       try{
         var d=JSON.parse(e.data);
@@ -552,7 +552,7 @@ var pollTimer=null;
 function pollMeta(){
   if(pollTimer)return;
   pollTimer=setInterval(function(){
-    fetch("https://icecast.crispro941.cl/cp/get_info.php?p=8006").then(function(r){return r.json()}).then(function(j){
+    fetch(" https://api.zeno.fm/mounts/metadata/subscribe/zzrxpmz2mv8uv    ").then(function(r){return r.json()}).then(function(j){
       var t=j.now_playing&&j.now_playing.title||j.title;
       if(t){setTrack(t)}
     }).catch(function(){})
